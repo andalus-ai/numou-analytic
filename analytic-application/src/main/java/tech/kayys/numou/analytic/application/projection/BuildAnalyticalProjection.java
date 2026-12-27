@@ -21,9 +21,6 @@ public final class BuildAnalyticalProjection {
     public ProjectionResult execute(ProjectionDefinition definition, ProjectionRequest request) {
         Objects.requireNonNull(definition, "definition");
         Objects.requireNonNull(request, "request");
-        if (!definition.ownerCapability().equals(request.sourceCapability())) {
-            throw new IllegalArgumentException("projection owner must match the source capability");
-        }
         ProjectionResult result = Objects.requireNonNull(executor.execute(definition, request), "projection result");
         if (!definition.projectionId().equals(result.projectionId())
                 || !definition.version().equals(result.projectionVersion())
