@@ -13,12 +13,13 @@ It is an analytical platform, not an operational system of record. Source capabi
 
 ## Current implementation
 
-The initial Maven reactor contains:
+The Maven reactor currently contains:
 
-- `analytic-domain`: immutable source identity, schema version and ingestion envelope contracts.
-- `analytic-application`: ingestion use case and storage/fingerprint ports.
+- `analytic-domain`: immutable source identity, schema version, ingestion envelope, bounded replay request and checkpoint contracts.
+- `analytic-application`: ingestion use case, schema compatibility/quarantine, replay and storage/fingerprint ports.
+- `analytic-adapter-memory`: deterministic in-memory ingestion adapter for tests and development.
 
-The domain and application artifacts are framework-neutral. The current ingestion store is a port only; no database adapter or durable ingestion implementation is claimed.
+The in-memory adapter atomically distinguishes first writes, exact replays and identity conflicts within one JVM. It is not durable and does not provide multi-node guarantees. Replay, checkpoint and quarantine are application contracts; durable implementations and source connectors are not yet included.
 
 ## Design principles
 
@@ -33,4 +34,4 @@ The domain and application artifacts are framework-neutral. The current ingestio
 
 ## Repository status
 
-M0 architecture baseline and the initial M1 Maven/domain/application foundation are committed. CI has verified the clean-checkout Maven reactor and seven unit tests. Canonical Numou tenant-context binding, durable persistence, authorization integration, and production runtime adapters remain pending. See the milestone plan for implementation gates.
+M0 architecture baseline, M1 executable foundation and the initial M2 ingestion reliability layer are implemented on milestone branches. The M2 Maven CI run [52189428936](https://github.com/andalus-ai/numou-analytic/actions/runs/52189428936) succeeded: all four reactor projects built and 12 tests passed. This verifies the current code baseline only. Canonical Numou tenant-context binding, durable persistence, durable quarantine/checkpoints, source connectors, authorization integration and production runtime adapters remain pending. See the milestone plan for implementation gates.

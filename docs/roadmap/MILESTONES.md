@@ -27,6 +27,8 @@
 - Define checkpoint, replay, quarantine and bounded backfill contracts.
 - Add adapter contract tests proving atomic uniqueness and tenant isolation.
 
+**M2 verification status:** implementation and automated tests are committed on `analytic/m2-ingestion-reliability`. GitHub Actions verification is pending. The memory adapter guarantees atomicity only within one JVM and is not a durability or multi-node guarantee. Replay ports are contracts only; no source connector or checkpoint persistence adapter exists yet. Canonical Numou tenant-context binding remains an M1 prerequisite.
+
 ## M3 — Analytical projection and metrics
 
 - Implement transformation/projection contracts and metric definition/version model.
