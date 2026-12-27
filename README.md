@@ -11,6 +11,15 @@ It is an analytical platform, not an operational system of record. Source capabi
 - [Domain integration contract](docs/architecture/DOMAIN-INTEGRATION.md)
 - [Milestones and acceptance criteria](docs/roadmap/MILESTONES.md)
 
+## Current implementation
+
+The initial Maven reactor contains:
+
+- `analytic-domain`: immutable source identity, schema version and ingestion envelope contracts.
+- `analytic-application`: ingestion use case and storage/fingerprint ports.
+
+The domain and application artifacts are framework-neutral. The current ingestion store is a port only; no database adapter or durable ingestion implementation is claimed.
+
 ## Design principles
 
 - Capability-first, deployment-neutral architecture.
@@ -24,4 +33,4 @@ It is an analytical platform, not an operational system of record. Source capabi
 
 ## Repository status
 
-This repository is being established. Documentation and architecture status must not be represented as executable feature or production-readiness evidence. See the milestone plan for implementation gates.
+M0 architecture baseline and the initial M1 Maven/domain/application foundation are committed. CI has verified the clean-checkout Maven reactor and seven unit tests. Canonical Numou tenant-context binding, durable persistence, authorization integration, and production runtime adapters remain pending. See the milestone plan for implementation gates.
