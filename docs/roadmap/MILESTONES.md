@@ -38,7 +38,7 @@
 - [x] Record tenant-scoped lineage edges for projection and metric outputs.
 - [x] Test definition validation, input/result matching, domain ownership, normalized dimensions and lineage recording.
 
-**M3 verification:** CI evidence is recorded after the M3 branch's final clean build. Projection and metric execution remain adapter ports; no formula language, SQL engine, projection scheduler or durable lineage store is included.
+**M3 verification:** GitHub Actions [Maven run 52190097584](https://github.com/andalus-ai/numou-analytic/actions/runs/52190097584) succeeded on the final M3 code commit. All four Maven reactor projects built; 19 tests passed (9 domain, 7 application, 3 in-memory adapter). Projection and metric execution remain adapter ports; no formula language, SQL engine, projection scheduler or durable lineage store is included.
 
 ## M4 — Query and governed access
 
