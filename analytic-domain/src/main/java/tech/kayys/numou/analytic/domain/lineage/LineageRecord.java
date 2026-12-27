@@ -21,7 +21,7 @@ public record LineageRecord(
         artifactVersion = requireText(artifactVersion, "artifactVersion");
         ownerCapability = requireText(ownerCapability, "ownerCapability");
         inputSnapshotId = requireText(inputSnapshotId, "inputSnapshotId");
-        outputSnapshotId = requireText(outputSnapshotId, "outputSnapshotId");
+        outputReference = requireText(outputReference, "outputReference");
         definitionFingerprint = requireText(definitionFingerprint, "definitionFingerprint");
         Objects.requireNonNull(recordedAt, "recordedAt");
     }
