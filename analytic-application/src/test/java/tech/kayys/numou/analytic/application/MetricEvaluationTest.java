@@ -23,13 +23,14 @@ class MetricEvaluationTest {
                 now.minusSeconds(3600), now, Map.of("channel", "online"));
         AtomicReference<LineageRecord> recorded = new AtomicReference<>();
         var useCase = new EvaluateMetric((d, r) -> new MetricValue(d.metricId(), d.version(),
-                r.inputSnapshotId(), new BigDecimal("12.000"), d.unit(), now), recorded::set);
+                r.inputSnapshotId(), "metric-result-1", new BigDecimal("12.000"), d.unit(), now), recorded::set);
 
         var value = useCase.execute(definition, request);
         assertEquals(new BigDecimal("12"), value.value());
         assertEquals(LineageRecord.ArtifactType.METRIC, recorded.get().artifactType());
         assertEquals("commerce", recorded.get().ownerCapability());
         assertEquals("snapshot-1", recorded.get().inputSnapshotId());
+        assertEquals("metric-result-1", recorded.get().outputReference());
     }
 
     @Test
@@ -39,7 +40,7 @@ class MetricEvaluationTest {
                 "Accepted orders", "orders", "commerce.order-facts@1.0.0", "sha256:metric");
         var request = new MetricEvaluationRequest("tenant-a", "snapshot-1", now.minusSeconds(10), now, Map.of());
         var useCase = new EvaluateMetric((d, r) -> new MetricValue(d.metricId(), "2.0.0",
-                r.inputSnapshotId(), BigDecimal.ONE, d.unit(), now), ignored -> { });
+                r.inputSnapshotId(), "metric-result-2", BigDecimal.ONE, d.unit(), now), ignored -> { });
         assertThrows(IllegalStateException.class, () -> useCase.execute(definition, request));
     }
 }
