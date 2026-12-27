@@ -28,7 +28,7 @@ class AnalyticalProjectionTest {
         var result = useCase.execute(definition, request);
         assertEquals("snapshot-out", result.outputSnapshotId());
         assertEquals("commerce", recorded.get().ownerCapability());
-        assertEquals("events", recorded.get().ownerCapability().equals("events") ? "events" : request.sourceCapability());
+        assertEquals("events", request.sourceCapability());
         assertEquals("snapshot-in", recorded.get().inputSnapshotId());
     }
 
