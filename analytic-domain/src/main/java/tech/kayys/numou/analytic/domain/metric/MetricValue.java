@@ -9,6 +9,7 @@ public record MetricValue(
         String metricId,
         String metricVersion,
         String inputSnapshotId,
+        String resultReference,
         BigDecimal value,
         String unit,
         Instant evaluatedAt) {
@@ -16,10 +17,11 @@ public record MetricValue(
         Objects.requireNonNull(metricId, "metricId");
         Objects.requireNonNull(metricVersion, "metricVersion");
         Objects.requireNonNull(inputSnapshotId, "inputSnapshotId");
+        Objects.requireNonNull(resultReference, "resultReference");
         Objects.requireNonNull(value, "value");
         Objects.requireNonNull(unit, "unit");
         Objects.requireNonNull(evaluatedAt, "evaluatedAt");
-        if (metricId.isBlank() || metricVersion.isBlank() || inputSnapshotId.isBlank() || unit.isBlank()) {
+        if (metricId.isBlank() || metricVersion.isBlank() || inputSnapshotId.isBlank() || resultReference.isBlank() || unit.isBlank()) {
             throw new IllegalArgumentException("metric value references and unit must not be blank");
         }
         value = value.stripTrailingZeros();
