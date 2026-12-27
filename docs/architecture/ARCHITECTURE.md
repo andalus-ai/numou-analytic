@@ -69,6 +69,9 @@ These are logical boundaries. Create Maven modules only when they have a real co
 - Support event-driven, incremental and batch ingestion.
 - Preserve source identity, tenant, source schema/version, event time, ingestion time and lineage.
 - Use replay-safe processing and explicit duplicate/correction handling.
+- Enforce source identity atomically with content fingerprints: identical re-delivery is a duplicate; changed content under the same identity is a conflict.
+- Validate registered schema compatibility before persistence; unknown or incompatible schemas enter quarantine.
+- Replay/backfill requests must be tenant-scoped, time-bounded and record-bounded, with opaque resumable checkpoints.
 - Keep raw/landing, normalized and curated representations logically distinct where the selected storage supports them.
 - Do not require a specific warehouse, lakehouse or OLAP engine.
 - PostgreSQL may support small deployments; analytical engines such as ClickHouse or DuckDB may be selected through adapters based on workload and operational constraints. Iceberg-compatible storage may be added as an optional integration after concrete requirements exist.
