@@ -33,7 +33,7 @@ Metric evaluations must bind to an immutable input snapshot, explicit time windo
 
 ## 5. Projection ownership and lineage
 
-Projection definitions identify an owner capability, transform reference, input/output schema versions and immutable definition fingerprint. The projection engine is an adapter; Analytics orchestrates execution and records tenant-scoped lineage from input snapshot to output snapshot. Re-execution must be safe under the adapter's idempotency contract.
+Projection definitions identify an owner capability, transform reference, input/output schema versions and immutable definition fingerprint. The projection engine is an adapter; Analytics orchestrates execution and records tenant-scoped lineage from input snapshot to output reference (a projection output snapshot or metric result reference). Re-execution must be safe under the adapter's idempotency contract.
 
 Lineage recording is an idempotent port. Production adapters must define how output materialization and lineage persistence are reconciled if one succeeds and the other fails; this repository does not claim a distributed transaction.
 
