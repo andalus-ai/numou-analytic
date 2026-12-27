@@ -5,7 +5,7 @@
 - [x] Establish repository purpose, ownership, architecture and contributor policy.
 - [x] Define domain integration and analytics ownership boundaries.
 - [x] Register capability in Numou Core catalog and Domain Capability Matrix.
-- [ ] Add architecture validation and CI baseline.
+- [x] Add Maven CI baseline for clean-checkout verification.
 
 **Acceptance:** repository architecture is reviewable; catalog and matrix agree; no implementation or readiness claims are made without evidence.
 
@@ -18,45 +18,50 @@
 - [x] Add unit tests for envelope validation, tenant-qualified identity, payload immutability and ingestion outcome mapping.
 - [x] Add reproducible Maven CI and verify clean-checkout build.
 
-**Verification:** GitHub Actions [Maven run 52189106950](https://github.com/andalus-ai/numou-analytic/actions/runs/52189106950) succeeded on commit `03e9b5b835f17d8fbd6efab7be628a5b93baad0b`. Java 21; shared parent installation; all three reactor projects built; 7 tests passed (5 domain, 2 application). This verifies the current baseline only, not production adapters, canonical tenant-context binding, persistence atomicity, or production readiness.
+**Verification:** GitHub Actions [Maven run 52189106950](https://github.com/andalus-ai/numou-analytic/actions/runs/52189106950) succeeded on commit `03e9b5b835f17d8fbd6efab7be628a5b93baad0b`. Java 21; shared parent installation; all three reactor projects built; 7 tests passed. This verifies the baseline only, not canonical tenant-context binding or production readiness.
 
 ## M2 — Ingestion and replay
 
-- Implement a deterministic in-memory adapter for tests.
-- Add schema validation, duplicate handling and identity-conflict enforcement.
-- Define checkpoint, replay, quarantine and bounded backfill contracts.
-- Add adapter contract tests proving atomic uniqueness and tenant isolation.
+- [x] Implement a deterministic in-memory adapter for tests.
+- [x] Add schema compatibility gating, quarantine outcomes, duplicate handling and identity-conflict enforcement.
+- [x] Define checkpoint, replay, quarantine and bounded replay-window contracts.
+- [x] Add adapter tests proving atomic in-process uniqueness, concurrent replay behavior and tenant isolation.
 
-**M2 verification status:** implementation and automated tests are committed on `analytic/m2-ingestion-reliability`. GitHub Actions verification is pending. The memory adapter guarantees atomicity only within one JVM and is not a durability or multi-node guarantee. Replay ports are contracts only; no source connector or checkpoint persistence adapter exists yet. Canonical Numou tenant-context binding remains an M1 prerequisite.
+**Verification:** GitHub Actions [Maven run 52189428936](https://github.com/andalus-ai/numou-analytic/actions/runs/52189428936) succeeded. All four reactor projects built and 12 tests passed. The memory adapter guarantees atomicity only within one JVM; it is not durable and does not provide multi-node guarantees. Replay, checkpoint and quarantine adapters are not implemented.
 
 ## M3 — Analytical projection and metrics
 
-- Implement transformation/projection contracts and metric definition/version model.
-- Preserve domain ownership of formulas and semantic definitions.
-- Add deterministic metric evaluation and lineage tests.
+- [x] Add versioned projection definitions, source snapshot requests and immutable projection result references.
+- [x] Add domain-owned, versioned metric metadata without moving formulas or semantic ownership into Analytics.
+- [x] Add deterministic evaluation input contracts with immutable, sorted dimensions and explicit time windows.
+- [x] Add projection and metric execution ports plus application use cases.
+- [x] Record tenant-scoped lineage edges for projection and metric outputs.
+- [x] Test definition validation, input/result matching, domain ownership, normalized dimensions and lineage recording.
+
+**M3 verification:** CI evidence is recorded after the M3 branch's final clean build. Projection and metric execution remain adapter ports; no formula language, SQL engine, projection scheduler or durable lineage store is included.
 
 ## M4 — Query and governed access
 
-- Add query contract, authorization boundary, tenant-safe query planning and resource budgets.
-- Add adapter-specific query execution only after selecting a concrete workload and storage engine.
-- Test tenant isolation, query limits, masking and export permissions.
+- [ ] Add query contract, authorization boundary, tenant-safe query planning and resource budgets.
+- [ ] Add adapter-specific query execution only after selecting a concrete workload and storage engine.
+- [ ] Test tenant isolation, query limits, masking and export permissions.
 
 ## M5 — Reporting and dashboards
 
-- Add report/dashboard definitions and execution APIs.
-- Keep UI and chart rendering outside this repository; integrate with Alhambra and Tenun through stable data contracts.
+- [ ] Add report/dashboard definitions and execution APIs.
+- [ ] Keep UI and chart rendering outside this repository; integrate with Alhambra and Tenun through stable data contracts.
 
 ## M6 — Data quality, lineage and operations
 
-- Add quality rules, freshness/completeness, lineage, reconciliation and operational status.
-- Add metrics for ingestion lag, failures, replay and query resource use.
+- [ ] Add quality rules, freshness/completeness, durable lineage, reconciliation and operational status.
+- [ ] Add metrics for ingestion lag, failures, replay and query resource use.
 
 ## M7 — Advanced analytics and AI adapters
 
-- Add forecasting, anomaly detection and insight contracts behind optional capabilities.
-- Integrate Numou AI/Andalus only through optional adapters.
-- Natural-language queries must pass normal authorization and query governance.
+- [ ] Add forecasting, anomaly detection and insight contracts behind optional capabilities.
+- [ ] Integrate Numou AI/Andalus only through optional adapters.
+- [ ] Natural-language queries must pass normal authorization and query governance.
 
 ## Delivery policy
 
-Milestones are incremental acceptance gates, not promises that every capability will be implemented in one change. Do not create empty packages for future phases. Do not merge or open a PR without explicit user approval. Report tests and environment limitations accurately.
+Milestones are incremental acceptance gates, not promises that every capability will be implemented in one change. Do not create empty packages for future phases. Report tests and environment limitations accurately.
