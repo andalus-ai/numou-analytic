@@ -21,33 +21,29 @@ Do not export internal persistence entities as public contracts.
 
 ## 3. Ingestion contract requirements
 
-The ingestion boundary must define:
+The ingestion boundary must define authentication and producer authorization, tenant binding and validation, idempotency, schema compatibility, ordering and late-arrival behavior, retry/quarantine/replay semantics, checkpoint/watermark behavior, backfill limits and data classification enforcement. The ingestion adapter must not mutate source operational state.
 
-- Authentication and producer authorization.
-- Tenant binding and validation.
-- Idempotency and duplicate handling.
-- Schema compatibility and unknown-field policy.
-- Ordering and late-arrival behavior.
-- Retry, dead-letter/quarantine and replay semantics.
-- Checkpoint/watermark behavior.
-- Backfill limits and auditability.
-- Data minimization and classification enforcement.
+## 4. Metric ownership and execution
 
-The ingestion adapter must not mutate the source capability's operational state.
+A domain capability owns the meaning, formula, eligibility, units, dimensions and version of its business metrics. Analytics owns shared registration metadata, version validation, execution orchestration, caching and query infrastructure.
 
-## 4. Metric ownership
+The Analytics `MetricDefinition` is an execution descriptor, not the business formula. It identifies the owning capability, immutable definition fingerprint, input contract, version and unit. The formula or evaluator remains supplied by the owning domain through an approved adapter/contract.
 
-A domain capability owns the meaning, formula, eligibility, units, dimensions and version of its business metrics. Analytics owns shared registration, validation, execution, caching and query infrastructure.
+Metric evaluations must bind to an immutable input snapshot, explicit time window and normalized dimensions. Results identify the exact metric version and input snapshot. A change in formula or interpretation creates a new version or explicit compatibility migration; it must not silently rewrite historical results.
 
-Metric definitions must be versioned and reproducible. A change in formula or interpretation creates a new version or an explicit compatibility migration; it must not silently rewrite historical results.
+## 5. Projection ownership and lineage
 
-## 5. Query and report access
+Projection definitions identify an owner capability, transform reference, input/output schema versions and immutable definition fingerprint. The projection engine is an adapter; Analytics orchestrates execution and records tenant-scoped lineage from input snapshot to output snapshot. Re-execution must be safe under the adapter's idempotency contract.
+
+Lineage recording is an idempotent port. Production adapters must define how output materialization and lineage persistence are reconciled if one succeeds and the other fails; this repository does not claim a distributed transaction.
+
+## 6. Query and report access
 
 Every query/report execution must carry verified tenant and actor context, authorized dataset/metric scope, and bounded resource policy. Row/column masking, export permission and sensitive-data restrictions apply equally to APIs, dashboards, scheduled reports and AI-generated queries.
 
 A client-supplied tenant identifier is not proof of authorization.
 
-## 6. Example domain ownership
+## 7. Example domain ownership
 
 - Finance owns accounting and financial definitions; Analytics may calculate authorized projections from Finance-owned facts but never posts or changes accounting entries.
 - Commerce owns order and sales semantics; Analytics does not infer a sale from payment alone.
@@ -56,7 +52,7 @@ A client-supplied tenant identifier is not proof of authorization.
 - Workforce owns workforce and attendance semantics; Analytics does not become an employee record system.
 - Reservation and Rent own booking/contract and occupancy semantics; Analytics provides projections without changing their lifecycle.
 
-## 7. Contract evolution
+## 8. Contract evolution
 
 - Version public schemas explicitly.
 - Define backward/forward compatibility for each ingestion channel.
