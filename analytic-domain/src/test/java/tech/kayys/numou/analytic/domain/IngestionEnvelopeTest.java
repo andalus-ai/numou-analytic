@@ -24,7 +24,7 @@ class IngestionEnvelopeTest {
     @Test
     void rejectsReceivedTimeBeforeOccurredTime() {
         assertThrows(IllegalArgumentException.class, () -> envelope(
-                Instant.parse("2026-12-27T23:59:59Z"), RECEIVED, new byte[]{1}));
+                Instant.parse("2026-12-28T00:00:02Z"), RECEIVED, new byte[]{1}));
     }
 
     @Test
