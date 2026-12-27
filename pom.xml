@@ -16,5 +16,6 @@
   <modules>
     <module>analytic-domain</module>
     <module>analytic-application</module>
+    <module>analytic-adapter-memory</module>
   </modules>
 </project>
