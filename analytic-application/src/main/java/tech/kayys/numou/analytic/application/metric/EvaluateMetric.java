@@ -30,7 +30,7 @@ public final class EvaluateMetric {
         }
         lineage.record(new LineageRecord(request.tenantId(), LineageRecord.ArtifactType.METRIC,
                 definition.metricId(), definition.version(), definition.ownerCapability(),
-                request.inputSnapshotId(), request.inputSnapshotId(), definition.definitionFingerprint(),
+                request.inputSnapshotId(), value.resultReference(), definition.definitionFingerprint(),
                 value.evaluatedAt()));
         return value;
     }
