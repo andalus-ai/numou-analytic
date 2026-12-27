@@ -4,28 +4,28 @@
 
 - [x] Establish repository purpose, ownership, architecture and contributor policy.
 - [x] Define domain integration and analytics ownership boundaries.
-- [ ] Register capability in Numou Core catalog and Domain Capability Matrix.
+- [x] Register capability in Numou Core catalog and Domain Capability Matrix.
 - [ ] Add architecture validation and CI baseline.
 
 **Acceptance:** repository architecture is reviewable; catalog and matrix agree; no implementation or readiness claims are made without evidence.
 
 ## M1 — Executable analytical foundation
 
-- Establish the supported Maven parent and reactor using verified Numou coordinates.
-- Implement the smallest framework-neutral analytical domain and application contracts.
-- Reuse canonical TenantId/tenant context and actor/security contracts; no duplicate context primitives.
-- Define dataset/source identity, schema version, ingestion envelope, idempotency key and processing outcome.
-- Add unit tests for validation, tenant binding, identity and version invariants.
-- Add reproducible Maven CI and verify clean-checkout build.
+- [x] Establish the Maven parent and reactor using the verified Numou shared parent.
+- [x] Implement initial framework-neutral analytical domain and application contracts.
+- [ ] Bind tenant identity to the canonical published Numou Tenancy contract. Current source identity carries an opaque tenant string only; this is not a replacement TenantId or TenantContext.
+- [x] Define source identity, schema version, ingestion envelope and idempotency outcome contract.
+- [x] Add unit tests for envelope validation, tenant-qualified identity, payload immutability and ingestion outcome mapping.
+- [x] Add reproducible Maven CI and verify clean-checkout build.
 
-**Acceptance:** domain/application artifacts compile and tests pass without Quarkus, database, broker or external service.
+**Verification:** GitHub Actions [Maven run 52189106950](https://github.com/andalus-ai/numou-analytic/actions/runs/52189106950) succeeded on commit `03e9b5b835f17d8fbd6efab7be628a5b93baad0b`. Java 21; shared parent installation; all three reactor projects built; 7 tests passed (5 domain, 2 application). This verifies the current baseline only, not production adapters, canonical tenant-context binding, persistence atomicity, or production readiness.
 
 ## M2 — Ingestion and replay
 
-- Implement ingestion application ports and a deterministic in-memory adapter for tests.
-- Add idempotent processing, schema validation, duplicate handling and quarantine outcomes.
-- Define checkpoint, replay and bounded backfill contracts.
-- Add adapter contract tests.
+- Implement a deterministic in-memory adapter for tests.
+- Add schema validation, duplicate handling and identity-conflict enforcement.
+- Define checkpoint, replay, quarantine and bounded backfill contracts.
+- Add adapter contract tests proving atomic uniqueness and tenant isolation.
 
 ## M3 — Analytical projection and metrics
 
