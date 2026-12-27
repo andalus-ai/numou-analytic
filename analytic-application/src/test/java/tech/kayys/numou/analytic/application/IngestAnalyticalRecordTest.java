@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
-import tech.kayys.numou.analytic.application.port.EnvelopeFingerprintPort;
 import tech.kayys.numou.analytic.application.port.IngestionStorePort;
 import tech.kayys.numou.analytic.domain.IngestionEnvelope;
 import tech.kayys.numou.analytic.domain.SchemaVersion;
@@ -16,11 +15,15 @@ class IngestAnalyticalRecordTest {
     void mapsStoreOutcomesWithoutConflatingReplayAndIdentityConflict() {
         AtomicReference<IngestionStorePort.StoreOutcome> outcome =
                 new AtomicReference<>(IngestionStorePort.StoreOutcome.STORED);
-        IngestionStorePort store = ignored -> outcome.get();
-        EnvelopeFingerprintPort fingerprint = ignored -> "sha256:abc";
-        IngestAnalyticalRecord useCase = new IngestAnalyticalRecord(store, fingerprint);
+        AtomicReference<String> persistedFingerprint = new AtomicReference<>();
+        IngestionStorePort store = (envelope, fingerprint) -> {
+            persistedFingerprint.set(fingerprint);
+            return outcome.get();
+        };
+        IngestAnalyticalRecord useCase = new IngestAnalyticalRecord(store, ignored -> "sha256:abc");
 
         assertEquals(IngestAnalyticalRecord.Result.ACCEPTED, useCase.execute(envelope()));
+        assertEquals("sha256:abc", persistedFingerprint.get());
         outcome.set(IngestionStorePort.StoreOutcome.DUPLICATE);
         assertEquals(IngestAnalyticalRecord.Result.DUPLICATE, useCase.execute(envelope()));
         outcome.set(IngestionStorePort.StoreOutcome.IDENTITY_CONFLICT);
@@ -30,7 +33,7 @@ class IngestAnalyticalRecordTest {
     @Test
     void rejectsMissingFingerprintResult() {
         IngestAnalyticalRecord useCase = new IngestAnalyticalRecord(
-                ignored -> IngestionStorePort.StoreOutcome.STORED, ignored -> " ");
+                (ignored, digest) -> IngestionStorePort.StoreOutcome.STORED, ignored -> " ");
         assertThrows(IllegalStateException.class, () -> useCase.execute(envelope()));
     }
 
