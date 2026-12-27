@@ -37,4 +37,4 @@ The in-memory ingestion adapter atomically distinguishes first writes, exact rep
 
 ## Repository status
 
-M0-M3 architecture and framework-neutral contracts are implemented incrementally on milestone branches. M2 CI previously verified all four reactor projects and 12 tests. M3 CI evidence will be linked from the milestone plan after the final branch build. Canonical Numou tenant-context binding, durable persistence, durable quarantine/checkpoints/lineage, source connectors, authorization integration and production runtime adapters remain pending. This is not a production-readiness claim.
+M0-M3 architecture and framework-neutral contracts are implemented incrementally on milestone branches. M3 CI [run 52190097584](https://github.com/andalus-ai/numou-analytic/actions/runs/52190097584) verified all four reactor projects and 19 tests. This is a clean-build and unit-test result, not production-readiness evidence. Canonical Numou tenant-context binding, durable persistence, durable quarantine/checkpoints/lineage, source connectors, authorization integration and production runtime adapters remain pending. This is not a production-readiness claim.
