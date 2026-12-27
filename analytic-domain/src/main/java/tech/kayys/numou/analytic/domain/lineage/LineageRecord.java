@@ -11,7 +11,7 @@ public record LineageRecord(
         String artifactVersion,
         String ownerCapability,
         String inputSnapshotId,
-        String outputSnapshotId,
+        String outputReference,
         String definitionFingerprint,
         Instant recordedAt) {
     public LineageRecord {
