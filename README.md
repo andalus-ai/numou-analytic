@@ -13,13 +13,15 @@ It is an analytical platform, not an operational system of record. Source capabi
 
 ## Current implementation
 
-The Maven reactor currently contains:
+The Maven reactor contains:
 
-- `analytic-domain`: immutable source identity, schema version, ingestion envelope, bounded replay request and checkpoint contracts.
-- `analytic-application`: ingestion use case, schema compatibility/quarantine, replay and storage/fingerprint ports.
+- `analytic-domain`: source identity, schema and ingestion envelopes, bounded replay requests, versioned projection and metric definitions, evaluation inputs/values, and lineage records.
+- `analytic-application`: ingestion, projection and metric use cases; schema, quarantine, storage, fingerprint, execution and lineage ports.
 - `analytic-adapter-memory`: deterministic in-memory ingestion adapter for tests and development.
 
-The in-memory adapter atomically distinguishes first writes, exact replays and identity conflicts within one JVM. It is not durable and does not provide multi-node guarantees. Replay, checkpoint and quarantine are application contracts; durable implementations and source connectors are not yet included.
+Projection and metric execution are adapter ports, not a bundled SQL or formula engine. Metric definitions identify the owning domain and immutable definition fingerprint; they do not move business formulas into Analytics. Projection and metric results are tied to input snapshots and recorded through an idempotent lineage port. No durable analytical store, projection engine, metric formula runtime or lineage persistence adapter is claimed.
+
+The in-memory ingestion adapter atomically distinguishes first writes, exact replays and identity conflicts within one JVM. It is not durable and does not provide multi-node guarantees. Replay, checkpoint and quarantine are contracts only; durable implementations and source connectors are not yet included.
 
 ## Design principles
 
@@ -31,7 +33,8 @@ The in-memory adapter atomically distinguishes first writes, exact replays and i
 - Storage, query, scheduler and transport implementations are adapters.
 - AI features are optional and never required for core analytics.
 - No direct reads from another capability's private tables or persistence models.
+- Alhambra consumes APIs; Tenun renders charts and does not own analytics computation.
 
 ## Repository status
 
-M0 architecture baseline, M1 executable foundation and the initial M2 ingestion reliability layer are implemented on milestone branches. The M2 Maven CI run [52189428936](https://github.com/andalus-ai/numou-analytic/actions/runs/52189428936) succeeded: all four reactor projects built and 12 tests passed. This verifies the current code baseline only. Canonical Numou tenant-context binding, durable persistence, durable quarantine/checkpoints, source connectors, authorization integration and production runtime adapters remain pending. See the milestone plan for implementation gates.
+M0-M3 architecture and framework-neutral contracts are implemented incrementally on milestone branches. M3 CI [run 52190097584](https://github.com/andalus-ai/numou-analytic/actions/runs/52190097584) verified all four reactor projects and 19 tests. This is a clean-build and unit-test result, not production-readiness evidence. Canonical Numou tenant-context binding, durable persistence, durable quarantine/checkpoints/lineage, source connectors, authorization integration and production runtime adapters remain pending. This is not a production-readiness claim.
