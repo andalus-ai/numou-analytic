@@ -59,14 +59,14 @@ public final class ExecuteGovernedQuery {
         if (result.rows().size() > effective.maxRows() || result.scannedBytes() > effective.maxScannedBytes()) {
             throw new QueryBudgetExceededException();
         }
-        var safeRows = result.rows().stream().map(row -> {
+        java.util.List<java.util.Map<String, Object>> safeRows = result.rows().stream().map(row -> {
             var safe = new LinkedHashMap<String, Object>();
             for (String column : columns) {
                 if (row.containsKey(column)) {
                     safe.put(column, maskedColumns.contains(column) ? MASKED_VALUE : row.get(column));
                 }
             }
-            return safe;
+            return (java.util.Map<String, Object>) safe;
         }).toList();
         return new QueryExecutionPort.QueryResult(safeRows, result.truncated(), result.scannedBytes());
     }
