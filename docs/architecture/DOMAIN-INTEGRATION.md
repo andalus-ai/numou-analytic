@@ -41,6 +41,14 @@ Lineage recording is an idempotent port. Production adapters must define how out
 
 Every query/report execution must carry verified tenant and actor context, authorized dataset/metric scope, and bounded resource policy. Row/column masking, export permission and sensitive-data restrictions apply equally to APIs, dashboards, scheduled reports and AI-generated queries.
 
+M4 introduces a logical `QueryRequest`, an authorization port, a server-controlled budget policy port and a storage-neutral execution port. The application use case checks the authorization decision, requested-column allowlist and export permission before invoking storage. It passes the tenant, dataset, authorized columns, masking instructions, policy reference and effective resource budget to the adapter.
+
+The storage adapter must enforce row/time/scan limits during execution, apply row and column masking before returning data, isolate tenant data at the storage boundary, and avoid leaking denied dataset existence. Application-level checks do not replace database row-level security or equivalent physical isolation.
+
+**Identity and authorization integration status:** request tenant/actor identifiers are opaque strings and must come from verified server-side context. They do not establish identity. Numou Core's current AuthCheckService contract documents a missing explicit tenant binding in permission checks and requires a versioned contract plus server-side tenant validation. Until that contract is released and enforced, no production authorization adapter may treat the current API as sufficient. Timeouts, unavailable dependencies, malformed decisions and unknown outcomes must deny access.
+
+The query execution port is not a SQL API. A future planner must accept a constrained logical plan, parameterize values, validate dataset/column references against registered schemas and policy, and prohibit arbitrary caller-supplied SQL. Resource budgets must be enforced by the engine, not merely checked after results are fetched.
+
 A client-supplied tenant identifier is not proof of authorization.
 
 ## 7. Example domain ownership

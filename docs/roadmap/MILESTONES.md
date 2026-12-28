@@ -42,9 +42,18 @@
 
 ## M4 — Query and governed access
 
-- [ ] Add query contract, authorization boundary, tenant-safe query planning and resource budgets.
-- [ ] Add adapter-specific query execution only after selecting a concrete workload and storage engine.
-- [ ] Test tenant isolation, query limits, masking and export permissions.
+- [x] Add storage-neutral logical query request and resource-budget contracts.
+- [x] Add application authorization, budget-policy and query-execution ports.
+- [x] Ensure authorization denial, unauthorized columns and unauthorized exports stop before storage execution.
+- [x] Pass effective row/time/scan budget and masking instructions to the query adapter.
+- [ ] Bind tenant/actor identity to verified canonical Numou request context; current query request values are opaque identifiers only.
+- [ ] Integrate a versioned Numou authorization contract with explicit tenant binding; current AuthCheckService contract documents a tenant-binding gap.
+- [ ] Implement tenant-safe logical planning and physical isolation in a concrete query adapter.
+- [ ] Enforce row masking and engine-level row/time/scan limits in a concrete adapter.
+- [ ] Add cross-tenant isolation, masking, export and adapter-level resource enforcement tests.
+- [ ] Select a concrete workload and storage engine before implementing vendor-specific execution.
+
+**M4 verification:** pending CI on this branch. Unit tests cover application denial ordering, column allowlists, export permission and budget propagation; they do not establish production tenant isolation, physical masking or engine-level cost enforcement.
 
 ## M5 — Reporting and dashboards
 
