@@ -41,7 +41,7 @@ class GovernedQueryTest {
     }
 
     @Test
-    void passesOnlyAuthorizedColumnsAndBoundedBudgetToExecution() {
+    void masksAndFiltersAdapterRowsAsDefenseInDepth() {
         var useCase = new ExecuteGovernedQuery(
                 request -> new QueryAuthorizationPort.AuthorizationDecision(
                         true, "policy-v2", Set.of("gross"), Set.of("gross"), true, null),
@@ -51,11 +51,24 @@ class GovernedQueryTest {
                     assertEquals(Set.of("gross"), query.maskedColumns());
                     assertEquals(new QueryBudget(50, 500, 8_000), query.budget());
                     assertEquals("tenant-a", query.tenantId());
-                    return new QueryExecutionPort.QueryResult(List.of(Map.of("gross", "[MASKED]")), false, 100);
+                    return new QueryExecutionPort.QueryResult(
+                            List.of(Map.of("gross", 999, "secret", "must-not-leak")), false, 100);
                 });
 
         var result = useCase.execute(request(true, "gross"));
-        assertEquals(1, result.rows().size());
+        assertEquals(List.of(Map.of("gross", "[MASKED]")), result.rows());
+    }
+
+    @Test
+    void rejectsAdapterResultsThatExceedResourceBudget() {
+        var useCase = new ExecuteGovernedQuery(
+                request -> new QueryAuthorizationPort.AuthorizationDecision(
+                        true, "policy-v3", Set.of("gross"), Set.of(), true, null),
+                request -> new QueryBudget(2, 500, 100),
+                query -> new QueryExecutionPort.QueryResult(
+                        List.of(Map.of("gross", 1), Map.of("gross", 2), Map.of("gross", 3)), false, 50));
+
+        assertThrows(QueryBudgetExceededException.class, () -> useCase.execute(request(true, "gross")));
     }
 
     private static QueryRequest request(boolean export, String... columns) {
