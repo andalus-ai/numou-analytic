@@ -3,11 +3,13 @@ package tech.kayys.numou.analytic.application.query;
 import tech.kayys.numou.analytic.domain.query.QueryBudget;
 import tech.kayys.numou.analytic.domain.query.QueryRequest;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 
 /** Authorize and constrain a logical query before any storage adapter is invoked. */
 public final class ExecuteGovernedQuery {
+    private static final String MASKED_VALUE = "[MASKED]";
     private final QueryAuthorizationPort authorization;
     private final QueryBudgetPolicyPort budgets;
     private final QueryExecutionPort execution;
@@ -42,13 +44,30 @@ public final class ExecuteGovernedQuery {
                 request.requestedTimeoutMillis(),
                 ceiling.maxScannedBytes());
         var effective = requested.restrict(ceiling);
-        return execution.execute(new QueryExecutionPort.AuthorizedQuery(
+        var maskedColumns = new LinkedHashSet<>(decision.maskedColumns());
+        maskedColumns.retainAll(columns);
+
+        var result = Objects.requireNonNull(execution.execute(new QueryExecutionPort.AuthorizedQuery(
                 request.tenantId(),
                 request.datasetId(),
                 columns,
-                decision.maskedColumns(),
+                maskedColumns,
                 effective,
                 decision.policyReference(),
-                request.exportRequested()));
+                request.exportRequested())), "query result");
+
+        if (result.rows().size() > effective.maxRows() || result.scannedBytes() > effective.maxScannedBytes()) {
+            throw new QueryBudgetExceededException();
+        }
+        var safeRows = result.rows().stream().map(row -> {
+            var safe = new LinkedHashMap<String, Object>();
+            for (String column : columns) {
+                if (row.containsKey(column)) {
+                    safe.put(column, maskedColumns.contains(column) ? MASKED_VALUE : row.get(column));
+                }
+            }
+            return safe;
+        }).toList();
+        return new QueryExecutionPort.QueryResult(safeRows, result.truncated(), result.scannedBytes());
     }
 }
